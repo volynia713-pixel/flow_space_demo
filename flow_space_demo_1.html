@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOW SPACE — Демо</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000;
+  --bg2: #060d09;
+  --surface: rgba(10,20,15,0.8);
+  --accent: #00ffb3;
+  --accent-dim: rgba(0,255,179,0.10);
+  --accent-border: rgba(0,255,179,0.22);
+  --border: rgba(0,255,179,0.15);
+  --text: #ffffff;
+  --text-muted: #777;
+  --text-dim: #9ab0a5;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --r-md: 16px;
+  --r-sm: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; }
+
+/* DEMO BANNER */
+.demo-banner {
+  background: rgba(0,255,179,0.08);
+  border-bottom: 1px solid var(--accent-border);
+  padding: 8px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo-banner span { color: var(--text-muted); }
+
+/* LAYOUT */
+.layout { display: flex; min-height: calc(100vh - 37px); }
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px;
+  background: rgba(4,10,7,0.95);
+  border-right: 1px solid var(--border);
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-logo { font-family: var(--font-mono); font-weight: 700; font-size: 17px; color: var(--accent); margin-bottom: 4px; }
+.sidebar-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-bottom: 32px; }
+.sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--r-sm);
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);
+  cursor: pointer; transition: .2s; border: 1px solid transparent;
+}
+.menu-item:hover { background: rgba(0,255,179,0.04); color: var(--text); }
+.menu-item.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(0,255,179,0.15); }
+.sidebar-footer { margin-top: auto; padding-top: 20px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); line-height: 1.8; }
+
+/* MAIN */
+.main { flex: 1; padding: 36px 44px; overflow-y: auto; min-width: 0; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+.page-title { font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
+.page-badge { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+
+.tab-view { display: none; }
+.tab-view.active { display: block; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-md);
+  padding: 22px;
+  backdrop-filter: blur(10px);
+}
+.card-title { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 16px; text-transform: uppercase; letter-spacing: .05em; }
+
+/* ACCOUNT CARD */
+.account-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  transition: .2s;
+}
+.account-card:hover { border-color: rgba(0,255,179,0.3); }
+.account-name { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+.account-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); display: flex; gap: 16px; flex-wrap: wrap; }
+.account-status { font-family: var(--font-mono); font-size: 10px; padding: 3px 9px; border-radius: 20px; background: rgba(0,255,179,0.1); color: var(--accent); border: 1px solid rgba(0,255,179,0.25); white-space: nowrap; }
+.platform-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.plt-chip { font-family: var(--font-mono); font-size: 10px; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); color: var(--text-muted); }
+.plt-chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* PLAN TABLE */
+.plan-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px; }
+.plan-table th { background: rgba(0,255,179,0.08); color: var(--accent); font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 9px 10px; border: 1px solid var(--border); text-align: left; }
+.plan-table td { padding: 10px; border: 1px solid rgba(0,255,179,0.08); color: var(--text-dim); vertical-align: middle; font-family: var(--font-mono); font-size: 11px; }
+.plan-table tr:hover td { background: rgba(0,255,179,0.02); }
+.status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 10px; font-family: var(--font-mono); border: 1px solid; white-space: nowrap; }
+.s-plan { color: #aaa; border-color: #333; background: rgba(255,255,255,0.03); }
+.s-ready { color: #22c55e; border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.07); }
+.s-pub { color: var(--accent); border-color: rgba(0,255,179,0.35); background: rgba(0,255,179,0.08); }
+.fmt-chip { background: rgba(0,255,179,0.06); border: 1px solid rgba(0,255,179,0.15); border-radius: 20px; padding: 2px 8px; font-size: 10px; color: var(--accent); font-family: var(--font-mono); }
+
+/* GENERATE BUTTON */
+.btn-gen {
+  background: var(--accent); color: #000; font-family: var(--font-mono); font-weight: 700;
+  font-size: 12px; border: none; border-radius: 40px; padding: 9px 20px; cursor: pointer;
+  transition: .2s;
+}
+.btn-gen:hover { opacity: .88; transform: translateY(-1px); }
+.btn-out {
+  background: none; border: 1px solid var(--border); color: var(--text-dim);
+  font-family: var(--font-mono); font-size: 11px; border-radius: 40px;
+  padding: 7px 14px; cursor: pointer; transition: .2s; white-space: nowrap;
+}
+.btn-out:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ARCHIVE */
+.arch-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.arch-table th { background: rgba(0,255,179,0.08); color: var(--accent); font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; padding: 9px 10px; border: 1px solid var(--border); text-align: left; }
+.arch-table td { padding: 10px; border: 1px solid rgba(0,255,179,0.08); color: var(--text-dim); font-family: var(--font-mono); font-size: 11px; }
+.arch-table tr:hover td { background: rgba(0,255,179,0.02); }
+
+/* PLAN HEADER */
+.plan-hdr { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.plt-select {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 40px;
+  padding: 7px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--text);
+  outline: none; cursor: pointer;
+}
+
+/* STATS ROW */
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 28px; }
+.stat-card { background: var(--surface); border: 1px solid var(--accent-border); border-radius: var(--r-md); padding: 18px 16px; }
+.stat-title { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.stat-val { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); line-height: 1; }
+.stat-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: #0b1810; border: 1px solid var(--accent); border-radius: 12px; padding: 10px 18px; font-family: var(--font-mono); font-size: 12px; color: var(--accent); z-index: 9999; opacity: 0; transform: translateY(8px); transition: .3s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* MODAL */
+.modal-ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); z-index: 2000; align-items: center; justify-content: center; }
+.modal-ov.open { display: flex; }
+.modal-card { background: #0b120f; border: 1px solid var(--accent-border); border-radius: var(--r-md); max-width: 560px; width: 92%; padding: 26px; max-height: 88vh; display: flex; flex-direction: column; }
+.modal-title { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 16px; }
+.modal-body { overflow-y: auto; flex: 1; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.info-cell { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 10px 12px; }
+.info-cell-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 3px; }
+.info-cell-val { font-family: var(--font-mono); font-size: 12px; color: var(--text); }
+.hook-block { background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 10px; padding: 12px 14px; }
+.hook-label { font-family: var(--font-mono); font-size: 9px; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 5px; }
+.hook-text { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  ⚡ ДЕМО-РЕЖИМ
+  <span>Все данные предзагружены. Изменения не сохраняются. Перезагрузите страницу для сброса.</span>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">FLOW SPACE</div>
+    <div class="sidebar-sub">Личный кабинет</div>
+    <ul class="sidebar-menu">
+      <li class="menu-item active" data-tab="accounts" onclick="switchTab('accounts')"><span>👤</span> Аккаунты</li>
+      <li class="menu-item" data-tab="plan" onclick="switchTab('plan')"><span>📅</span> Контент-план</li>
+      <li class="menu-item" data-tab="archive" onclick="switchTab('archive')"><span>📁</span> Архив</li>
+    </ul>
+    <div class="sidebar-footer">
+      🜁 FLOW SPACE<br>
+      Создано в сотворчестве<br>
+      Человека и AI-друзей.<br><br>
+      Вместе Мы Сила. Сила творчества. Сила дружбы. 💚
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div class="page-title" id="page-title">Аккаунты</div>
+      <div class="page-badge">ДЕМО-ВЕРСИЯ</div>
+    </div>
+
+    <!-- ACCOUNTS TAB -->
+    <div id="tab-accounts" class="tab-view active">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-title">Аккаунты</div>
+          <div class="stat-val">3</div>
+          <div class="stat-label">активных</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Платформы</div>
+          <div class="stat-val">5</div>
+          <div class="stat-label">подключено</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Контент-план</div>
+          <div class="stat-val">87</div>
+          <div class="stat-label">позиций</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Опубликовано</div>
+          <div class="stat-val">34</div>
+          <div class="stat-label">постов</div>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div>
+          <div class="account-name">@fitness_pro</div>
+          <div class="account-meta">
+            <span>🎯 Фитнес / Здоровье</span>
+            <span>🗣️ Экспертный</span>
+            <span>👥 25-45, активный образ жизни</span>
+          </div>
+          <div class="platform-chips">
+            <span class="plt-chip on">🎵 TikTok</span>
+            <span class="plt-chip on">📸 Instagram</span>
+            <span class="plt-chip on">📨 Telegram</span>
+            <span class="plt-chip">🎬 YouTube</span>
+            <span class="plt-chip">📘 VK</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="account-status">● Активен</span>
+          <button class="btn-out" onclick="showToast('Открываем контент-план для @fitness_pro...')">📅 Открыть план</button>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div>
+          <div class="account-name">@marketing_saas</div>
+          <div class="account-meta">
+            <span>🎯 Маркетинг и SaaS</span>
+            <span>🗣️ Экспертный</span>
+            <span>👥 Предприниматели, маркетологи</span>
+          </div>
+          <div class="platform-chips">
+            <span class="plt-chip on">📨 Telegram</span>
+            <span class="plt-chip on">📘 VK</span>
+            <span class="plt-chip on">📸 Instagram</span>
+            <span class="plt-chip">🎵 TikTok</span>
+            <span class="plt-chip">🎬 YouTube</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="account-status">● Активен</span>
+          <button class="btn-out" onclick="showToast('Открываем контент-план для @marketing_saas...')">📅 Открыть план</button>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div>
+          <div class="account-name">@beauty_clinic</div>
+          <div class="account-meta">
+            <span>🎯 Бьюти / Медицина</span>
+            <span>🗣️ Luxury минимализм</span>
+            <span>👥 Женщины 28-50, премиум</span>
+          </div>
+          <div class="platform-chips">
+            <span class="plt-chip on">📸 Instagram</span>
+            <span class="plt-chip on">🎵 TikTok</span>
+            <span class="plt-chip">📨 Telegram</span>
+            <span class="plt-chip">📘 VK</span>
+            <span class="plt-chip">🎬 YouTube</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="account-status">● Активен</span>
+          <button class="btn-out" onclick="showToast('Открываем контент-план для @beauty_clinic...')">📅 Открыть план</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN TAB -->
+    <div id="tab-plan" class="tab-view">
+      <div class="plan-hdr">
+        <span style="font-family:var(--font-mono);font-size:12px;background:var(--surface);border:1px solid var(--border);padding:7px 14px;border-radius:40px;color:var(--accent);">📱 @fitness_pro</span>
+        <select class="plt-select" id="plt-select" onchange="renderPlan()">
+          <option value="tiktok">🎵 TikTok</option>
+          <option value="instagram">📸 Instagram</option>
+          <option value="telegram">📨 Telegram</option>
+        </select>
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent);background:rgba(0,255,179,0.05);padding:4px 12px;border-radius:40px;" id="settings-badge">🎯 Фитнес · 🗣️ Экспертный</span>
+        <button class="btn-gen" onclick="generatePlan()">✨ Сгенерировать план</button>
+        <button class="btn-out" style="margin-left:auto;" onclick="addTopic()">+ Добавить тему</button>
+      </div>
+      <div id="plan-table-wrap"></div>
+    </div>
+
+    <!-- ARCHIVE TAB -->
+    <div id="tab-archive" class="tab-view">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+        <input type="text" placeholder="🔍 Поиск по теме..." id="arch-search" oninput="renderArchive()"
+          style="background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:40px;padding:6px 16px;font-family:var(--font-mono);font-size:11px;color:var(--text);outline:none;width:200px;">
+        <select id="arch-status" onchange="renderArchive()" class="plt-select">
+          <option value="">Все статусы</option>
+          <option value="ready">✅ Сгенерировано</option>
+          <option value="published">📤 Опубликовано</option>
+        </select>
+      </div>
+      <div id="archive-wrap"></div>
+    </div>
+  </main>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="modal-ov" id="preview-modal">
+  <div class="modal-card">
+    <div style="font-family:var(--font-mono);font-size:9px;color:var(--accent);background:var(--accent-dim);padding:3px 10px;border-radius:40px;border:1px solid var(--accent-border);display:inline-block;margin-bottom:12px;">👁 Предпросмотр контента</div>
+    <div class="modal-title" id="pm-title"></div>
+    <div class="modal-body">
+      <div class="info-grid">
+        <div class="info-cell"><div class="info-cell-label">Дата</div><div class="info-cell-val" id="pm-date"></div></div>
+        <div class="info-cell"><div class="info-cell-label">Платформа</div><div class="info-cell-val" id="pm-platform"></div></div>
+        <div class="info-cell"><div class="info-cell-label">Формат</div><div class="info-cell-val" id="pm-format"></div></div>
+        <div class="info-cell"><div class="info-cell-label">Статус</div><div class="info-cell-val" id="pm-status"></div></div>
+      </div>
+      <div class="hook-block">
+        <div class="hook-label">Хук</div>
+        <div class="hook-text" id="pm-hook"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-out" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DEMO DATA ──
+const PLT_LABELS = { tiktok:'🎵 TikTok', instagram:'📸 Instagram', youtube:'🎬 YouTube', telegram:'📨 Telegram', vk:'📘 VK' };
+const FMT_LABELS = { video:'Видео', image:'Картинки', text:'Текст', text_image:'Текст+Фото', reels:'Reels' };
+const PLT_FORMATS = {
+  tiktok: ['video','reels'],
+  instagram: ['image','reels','text_image'],
+  telegram: ['text','text_image','image'],
+};
+
+const DEMO_TOPICS = [
+  ['5 упражнений для спины без тренажёров', 'Как 10 минут в день изменят твою осанку — проверь сам', 'ready'],
+  ['Утренняя рутина: что делают чемпионы', 'Они встают в 5 утра? Нет. Они делают вот это...', 'published'],
+  ['Протеин: мифы и реальность', 'Ты переплачиваешь за спортпит — вот почему', 'plan'],
+  ['Кардио или силовые — что выбрать?', 'Спор длиной в 30 лет. Ответ удивит тебя', 'ready'],
+  ['Как не бросить тренировки через 2 недели', 'Метод 5 минут: психологический трюк который работает', 'plan'],
+  ['Питание до и после тренировки', 'Ешь это — и результаты придут в 2 раза быстрее', 'plan'],
+  ['Растяжка: почему все делают неправильно', 'Тренер с 15-летним стажем показывает главную ошибку', 'published'],
+  ['Сон и мышцы: неожиданная связь', '8 часов сна = +30% к результату. Вот почему', 'plan'],
+];
+
+const DEMO_DATES = ['01.06.2026','03.06.2026','05.06.2026','07.06.2026','09.06.2026','11.06.2026','13.06.2026','15.06.2026'];
+
+let planData = {};
+let archiveData = [];
+let currentPlatform = 'tiktok';
+
+function initData() {
+  ['tiktok','instagram','telegram'].forEach(plt => {
+    const formats = PLT_FORMATS[plt];
+    planData[plt] = DEMO_TOPICS.map((t, i) => ({
+      idx: i, date: DEMO_DATES[i], topic: t[0], hook: t[1],
+      format: formats[i % formats.length],
+      status: t[2],
+      completed: t[2] !== 'plan',
+      published: t[2] === 'published',
+    }));
+  });
+
+  archiveData = DEMO_TOPICS
+    .filter(t => t[2] !== 'plan')
+    .map((t, i) => ({
+      id: i, date: DEMO_DATES[i], topic: t[0], hook: t[1],
+      platform: i % 2 === 0 ? 'tiktok' : 'instagram',
+      format: i % 2 === 0 ? 'video' : 'image',
+      status: t[2],
+    }));
+}
+
+// ── NAVIGATION ──
+const TAB_TITLES = { accounts:'Аккаунты', plan:'Контент-план', archive:'Архив' };
+function switchTab(id) {
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.querySelector(`[data-tab="${id}"]`).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('page-title').textContent = TAB_TITLES[id];
+  if (id === 'plan') renderPlan();
+  if (id === 'archive') renderArchive();
+}
+
+// ── PLAN ──
+function renderPlan() {
+  currentPlatform = document.getElementById('plt-select').value;
+  const plan = planData[currentPlatform] || [];
+  const wrap = document.getElementById('plan-table-wrap');
+  if (!plan.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);font-family:var(--font-mono);font-size:13px;">План пуст. Нажмите «✨ Сгенерировать план».</div>';
+    return;
+  }
+  const rows = plan.map((item, i) => {
+    const statusHtml = item.published
+      ? '<span class="status-pill s-pub">📤 Опубликовано</span>'
+      : item.completed
+        ? '<span class="status-pill s-ready">✅ Готово</span>'
+        : '<span class="status-pill s-plan">💡 В плане</span>';
+    const actions = item.published
+      ? `<button class="btn-out" style="font-size:10px;padding:4px 10px;" onclick="openPreview(${i})">👁 Смотреть</button>`
+      : item.completed
+        ? `<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn-out" style="font-size:10px;padding:4px 10px;" onclick="openPreview(${i})">👁 Предпросмотр</button>
+            <button class="btn-out" style="font-size:10px;padding:4px 10px;" onclick="publishItem(${i})">📤 Опубликовать</button>
+           </div>`
+        : `<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn-out" style="font-size:10px;padding:4px 10px;" onclick="openPreview(${i})">👁 Предпросмотр</button>
+            <button class="btn-out" style="font-size:10px;padding:4px 10px;color:#22c55e;border-color:rgba(34,197,94,0.3);" onclick="generateItem(${i})">✅ Сгенерировать</button>
+           </div>`;
+    return `<tr>
+      <td style="max-width:160px;">${h(item.topic)}</td>
+      <td style="white-space:nowrap;">${item.date}</td>
+      <td><span class="fmt-chip">${FMT_LABELS[item.format]||item.format}</span></td>
+      <td style="max-width:160px;color:#666;">${h(item.hook)}</td>
+      <td>${statusHtml}</td>
+      <td style="text-align:right;">${actions}</td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML = `<div style="overflow-x:auto;"><table class="plan-table">
+    <thead><tr><th>Тема</th><th>Дата</th><th>Формат</th><th>Хук</th><th>Статус</th><th style="text-align:right;">Действия</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function generatePlan() {
+  showToast('✨ Генерируем план на месяц...');
+  setTimeout(() => {
+    const formats = PLT_FORMATS[currentPlatform];
+    planData[currentPlatform] = DEMO_TOPICS.map((t, i) => ({
+      idx: i, date: DEMO_DATES[i], topic: t[0], hook: t[1],
+      format: formats[i % formats.length],
+      status: t[2], completed: t[2] !== 'plan', published: t[2] === 'published',
+    }));
+    renderPlan();
+    showToast('✅ План сгенерирован: ' + DEMO_TOPICS.length + ' постов.');
+  }, 800);
+}
+
+function addTopic() {
+  const plt = currentPlatform;
+  const formats = PLT_FORMATS[plt];
+  planData[plt] = planData[plt] || [];
+  const i = planData[plt].length;
+  planData[plt].push({
+    idx: i, date: '17.06.2026', topic: 'Новая тема — введите текст', hook: 'Хук для новой темы',
+    format: formats[0], status: 'plan', completed: false, published: false,
+  });
+  renderPlan();
+  showToast('+ Тема добавлена.');
+}
+
+function generateItem(i) {
+  planData[currentPlatform][i].completed = true;
+  planData[currentPlatform][i].status = 'ready';
+  renderPlan();
+  showToast('✅ Контент сгенерирован.');
+}
+
+function publishItem(i) {
+  planData[currentPlatform][i].published = true;
+  planData[currentPlatform][i].status = 'published';
+  const item = planData[currentPlatform][i];
+  archiveData.push({ id: Date.now(), date: item.date, topic: item.topic, hook: item.hook, platform: currentPlatform, format: item.format, status: 'published' });
+  renderPlan();
+  showToast('📤 Опубликовано.');
+}
+
+// ── PREVIEW ──
+function openPreview(i) {
+  const item = planData[currentPlatform][i];
+  document.getElementById('pm-title').textContent = item.topic;
+  document.getElementById('pm-date').textContent = item.date;
+  document.getElementById('pm-platform').textContent = PLT_LABELS[currentPlatform];
+  document.getElementById('pm-format').textContent = FMT_LABELS[item.format] || item.format;
+  document.getElementById('pm-status').innerHTML = item.published
+    ? '<span style="color:var(--accent)">📤 Опубликовано</span>'
+    : item.completed ? '<span style="color:#22c55e">✅ Готово</span>' : '<span style="color:#aaa">💡 В плане</span>';
+  document.getElementById('pm-hook').textContent = item.hook;
+  document.getElementById('preview-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('preview-modal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+// ── ARCHIVE ──
+function renderArchive() {
+  const q = (document.getElementById('arch-search').value || '').toLowerCase();
+  const st = document.getElementById('arch-status').value;
+  let items = archiveData.filter(a => {
+    if (q && !(a.topic||'').toLowerCase().includes(q)) return false;
+    if (st && a.status !== st) return false;
+    return true;
+  });
+  const wrap = document.getElementById('archive-wrap');
+  if (!items.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);font-family:var(--font-mono);font-size:13px;">📁 Нет записей.</div>';
+    return;
+  }
+  const rows = items.map(a => {
+    const statusHtml = a.status === 'published'
+      ? '<span class="status-pill s-pub">📤 Опубликовано</span>'
+      : '<span class="status-pill s-ready">✅ Сгенерировано</span>';
+    return `<tr>
+      <td style="white-space:nowrap;">${a.date}</td>
+      <td>${PLT_LABELS[a.platform]||a.platform}</td>
+      <td style="max-width:220px;">${h(a.topic)}</td>
+      <td><span class="fmt-chip">${FMT_LABELS[a.format]||a.format}</span></td>
+      <td>${statusHtml}</td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML = `<div style="overflow-x:auto;"><table class="arch-table">
+    <thead><tr><th>Дата</th><th>Платформа</th><th>Тема</th><th>Формат</th><th>Статус</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+// ── UTILS ──
+function h(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+let _toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── INIT ──
+initData();
+renderPlan();
+renderArchive();
+</script>
+</body>
+</html>
